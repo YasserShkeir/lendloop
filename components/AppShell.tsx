@@ -1,7 +1,7 @@
 "use client";
 
 import { SignInButton, UserButton } from "@clerk/nextjs";
-import { Authenticated, AuthLoading, Unauthenticated, useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -18,34 +18,55 @@ const NAV = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const ensure = useMutation(api.users.ensure);
+  const [member, setMember] = useState<"pending" | "ready" | { error: string }>("pending");
+
+  // Create the member's Convex record from their Clerk token on first visit.
+  useEffect(() => {
+    if (!isAuthenticated || member !== "pending") return;
+    let cancelled = false;
+    ensure().then(
+      () => !cancelled && setMember("ready"),
+      (error) => !cancelled && setMember({ error: errorMessage(error) }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, member, ensure]);
+
+  // Once the member exists the page stays mounted. Convex reports "loading"
+  // for a moment whenever Clerk renews the session; unmounting then would
+  // flash the skeleton and throw away whatever the person was typing.
+  const ready = member === "ready";
+  const signedOut = !ready && !isLoading && !isAuthenticated;
+
   return (
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
           <Logo href="/tools" />
-          <Authenticated>
-            <Nav />
-          </Authenticated>
+          {ready && <Nav />}
           <div className="ml-auto">
             <UserButton />
           </div>
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">
-        <AuthLoading>
-          <Loading />
-        </AuthLoading>
-        <Unauthenticated>
+        {ready ? (
+          children
+        ) : signedOut ? (
           <div className="grid justify-items-start gap-3">
             <p className="text-sm text-muted">Your session has ended.</p>
             <SignInButton mode="modal">
               <Button>Sign in again</Button>
             </SignInButton>
           </div>
-        </Unauthenticated>
-        <Authenticated>
-          <EnsureMember>{children}</EnsureMember>
-        </Authenticated>
+        ) : typeof member === "object" ? (
+          <ErrorText>{member.error}</ErrorText>
+        ) : (
+          <Loading />
+        )}
       </main>
     </div>
   );
@@ -78,24 +99,4 @@ function Nav() {
       })}
     </nav>
   );
-}
-
-/** Creates the member's Convex record from their Clerk token on first visit. */
-function EnsureMember({ children }: { children: ReactNode }) {
-  const ensure = useMutation(api.users.ensure);
-  const [state, setState] = useState<"pending" | "ready" | string>("pending");
-
-  useEffect(() => {
-    let cancelled = false;
-    ensure()
-      .then(() => !cancelled && setState("ready"))
-      .catch((error) => !cancelled && setState(errorMessage(error)));
-    return () => {
-      cancelled = true;
-    };
-  }, [ensure]);
-
-  if (state === "pending") return <Loading />;
-  if (state !== "ready") return <ErrorText>{state}</ErrorText>;
-  return <>{children}</>;
 }
