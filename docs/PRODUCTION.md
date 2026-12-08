@@ -9,8 +9,8 @@ What I would change, roughly in the order I would do it.
 
 ## n8n
 
-- **Run n8n behind TLS** (reverse proxy or n8n Cloud), with Postgres instead of SQLite and queue mode with at least one worker, so a slow run does not block webhooks.
-- **Upgrade to n8n 3.x** after re-testing the workflows. They were built and tested on 2.50.8, the version pinned in `docker-compose.yml`.
+- **Run n8n behind TLS** (a reverse proxy or the host's own TLS), with Postgres instead of SQLite and queue mode with at least one worker, so a slow run does not block webhooks.
+- **Upgrade to n8n 3.x** after re-testing the workflows. They were built and tested on 2.50.8, the version pinned in `n8n/Dockerfile`.
 - **Move the secrets out of the environment.** Today Code nodes read them with `$env`, which needs `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` and lets any workflow on the instance read any variable. In production I would use n8n's external secrets (Vault, AWS Secrets Manager) or a small signing service, and turn env access back off.
 - **Run Code nodes in external task runners** (the `n8nio/runners` image), isolated from the main process.
 - **Restrict who can reach the webhook**: an allowlist of Convex's egress, or a WAF rule, on top of the signature.

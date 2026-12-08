@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { api } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import { expectCode, listTool, member, requestLoan, setup } from "./setup";
 
 afterEach(() => {
@@ -107,5 +107,25 @@ describe("borrow requests", () => {
     await expectCode(bob.as.mutation(api.loans.cancel, { loanId: started }), "CONFLICT");
     const later = await requestLoan(bob, toolId, "2026-12-20", "2026-12-21");
     await bob.as.mutation(api.loans.cancel, { loanId: later });
+  });
+});
+
+describe("demo data", () => {
+  test("resetDemo clears what visitors changed and keeps members", async () => {
+    const t = setup();
+    const sam = await member(t, "Sam");
+    expect(await t.mutation(internal.seed.demo, {})).toMatch(/Seeded 3 neighbors, 7 tools and 4 loans/);
+    expect(await t.mutation(internal.seed.demo, {})).toMatch(/Skipped/);
+
+    await listTool(sam, "Circular saw");
+    const result = await t.mutation(internal.seed.resetDemo, {});
+    expect(result).toMatch(/Removed .* rows\. Seeded 3 neighbors, 7 tools and 4 loans/);
+
+    const names = (await t.query(api.tools.listPublic, {})).map((tool) => tool.name);
+    expect(names).toHaveLength(7);
+    expect(names).not.toContain("Circular saw");
+    expect(await sam.as.query(api.users.me, {})).not.toBeNull();
+    const users = await t.run((ctx) => ctx.db.query("users").collect());
+    expect(users).toHaveLength(4);
   });
 });

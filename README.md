@@ -1,5 +1,7 @@
 # LendLoop
 
+[![CI](https://github.com/YasserShkeir/lendloop/actions/workflows/ci.yml/badge.svg)](https://github.com/YasserShkeir/lendloop/actions/workflows/ci.yml)
+
 **Borrow what you need. Lend what you don't.**
 
 LendLoop is a tool-lending board for neighbors. People list the tools sitting in their garage, ask to borrow each other's for a date range, and get notified and reminded by n8n workflows.
@@ -8,8 +10,8 @@ Built with Next.js 16 (App Router), Clerk, Convex, n8n and TypeScript.
 
 ![Browse tools](docs/screenshots/browse.png)
 
-| Incoming requests                                     | Admin: automation health                              |
-| ----------------------------------------------------- | ----------------------------------------------------- |
+| Incoming requests                                   | Admin: automation health                         |
+| --------------------------------------------------- | ------------------------------------------------ |
 | ![Incoming requests](docs/screenshots/incoming.png) | ![Automation health](docs/screenshots/admin.png) |
 
 ## What it does
@@ -39,8 +41,9 @@ npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-app>.clerk.accounts.dev
 #    sets the matching values on Convex; prints no secrets).
 ./scripts/configure-local.sh
 
-# 4. n8n. Imports and publishes the three workflows, then starts n8n on :5678.
-docker compose up -d
+# 4. n8n, built from n8n/Dockerfile. Imports and publishes the three
+#    workflows on every start, then serves n8n on :5678.
+docker compose up -d --build
 
 # 5. The app on :3000.
 pnpm dev
@@ -50,6 +53,7 @@ Optional:
 
 ```bash
 npx convex run seed:demo    # three neighbors, seven tools, loans in every state (one overdue)
+npx convex run seed:resetDemo   # later: clear listings, loans and automation records, plant the demo again
 npx convex run users:setRole '{"email":"you@example.com","role":"admin"}'   # after you sign in once
 ```
 
@@ -60,25 +64,31 @@ If your Convex deployment is in the cloud, it cannot reach `localhost:5678`. Exp
 ### Checks
 
 ```bash
-pnpm check     # typecheck, lint, and 29 tests (Convex functions, HTTP endpoints, signatures)
+pnpm check     # typecheck, lint, and 30 tests (Convex functions, HTTP endpoints, signatures)
 pnpm build
 ```
 
+GitHub Actions runs the same checks on every push, confirms the exported n8n workflows match `n8n/code/`, and builds the app.
+
+## Deploying
+
+[docs/DEPLOY.md](docs/DEPLOY.md) hosts the whole thing: the app on Vercel, a Convex production deployment, Clerk, and n8n on Railway from the same `n8n/Dockerfile`.
+
 ## Environment variables
 
-| Where                     | Name                                                                      | Purpose                                                       |
-| ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `.env.local` (Next.js)    | `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL`, `CONVEX_DEPLOYMENT` | Written by `npx convex dev`                                    |
-|                           | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`                   | Clerk keys                                                    |
-|                           | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` and the other `NEXT_PUBLIC_CLERK_*` routes | Sign-in pages and where to land after sign-in                  |
-| Convex deployment env     | `CLERK_JWT_ISSUER_DOMAIN`                                                 | Which Clerk instance's tokens Convex accepts                   |
-|                           | `CONVEX_TO_N8N_SECRET`                                                    | Signs loan events sent to n8n                                 |
-|                           | `N8N_TO_CONVEX_SECRET`                                                    | Verifies requests from n8n                                    |
-|                           | `N8N_LOAN_EVENTS_WEBHOOK_URL`                                             | n8n webhook for loan events                                   |
-|                           | `LENDLOOP_APP_URL`                                                        | Base URL for links in notifications                           |
-| `n8n/.env` (container)    | `N8N_ENCRYPTION_KEY`                                                      | Encrypts n8n's stored credentials                             |
-|                           | `LENDLOOP_CONVEX_SITE_URL`                                                | Where n8n reaches Convex HTTP actions                         |
-|                           | `LENDLOOP_CONVEX_TO_N8N_SECRET`, `LENDLOOP_N8N_TO_CONVEX_SECRET`          | The same two secrets, seen from n8n's side                    |
+| Where                  | Name                                                                         | Purpose                                       |
+| ---------------------- | ---------------------------------------------------------------------------- | --------------------------------------------- |
+| `.env.local` (Next.js) | `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL`, `CONVEX_DEPLOYMENT` | Written by `npx convex dev`                   |
+|                        | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`                      | Clerk keys                                    |
+|                        | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` and the other `NEXT_PUBLIC_CLERK_*` routes   | Sign-in pages and where to land after sign-in |
+| Convex deployment env  | `CLERK_JWT_ISSUER_DOMAIN`                                                    | Which Clerk instance's tokens Convex accepts  |
+|                        | `CONVEX_TO_N8N_SECRET`                                                       | Signs loan events sent to n8n                 |
+|                        | `N8N_TO_CONVEX_SECRET`                                                       | Verifies requests from n8n                    |
+|                        | `N8N_LOAN_EVENTS_WEBHOOK_URL`                                                | n8n webhook for loan events                   |
+|                        | `LENDLOOP_APP_URL`                                                           | Base URL for links in notifications           |
+| `n8n/.env` (container) | `N8N_ENCRYPTION_KEY`                                                         | Encrypts n8n's stored credentials             |
+|                        | `LENDLOOP_CONVEX_SITE_URL`                                                   | Where n8n reaches Convex HTTP actions         |
+|                        | `LENDLOOP_CONVEX_TO_N8N_SECRET`, `LENDLOOP_N8N_TO_CONVEX_SECRET`             | The same two secrets, seen from n8n's side    |
 
 Templates: [`.env.example`](.env.example) and [`n8n/.env.example`](n8n/.env.example). Every real `.env` file is git-ignored.
 
@@ -132,7 +142,9 @@ Templates: [`.env.example`](.env.example) and [`n8n/.env.example`](n8n/.env.exam
 
 **Inputs are checked on the server.** Argument validators on every function, length limits on names, descriptions and notes, date checks (no past starts, at most 30 days, no overlap with an approved loan), a body-size limit on the HTTP endpoints, and payloads that must match the internal mutation's validator exactly (an unexpected field is a 400).
 
-Also: security headers (`X-Frame-Options`, `nosniff`, a strict referrer policy), no `X-Powered-By`, and n8n listening on `127.0.0.1` only.
+**A public n8n cannot be claimed by a stranger.** A fresh n8n lets its first visitor create the owner account. The deployment sets the owner from environment variables (`N8N_INSTANCE_OWNER_*`, with a bcrypt hash), so there is nothing to claim.
+
+Also: security headers (`X-Frame-Options`, `nosniff`, a strict referrer policy), no `X-Powered-By`, and locally n8n listens on `127.0.0.1` only.
 
 ## Data minimization
 
@@ -157,8 +169,12 @@ convex/               schema, functions, HTTP endpoints, auth helpers, demo seed
 n8n/
   code/               the JavaScript inside each n8n Code node
   workflows/          exported workflows, generated by build-workflows.mjs
+  Dockerfile          n8n with the workflows baked in (docker-compose and hosting)
+  start.sh            imports and publishes the workflows, then starts n8n
 scripts/              configure-local.sh
 tests/                Vitest + convex-test
+.github/workflows/    CI
+docs/DEPLOY.md        how the hosted demo is set up
 docs/PRODUCTION.md    what I would change to run this in production
 ```
 
