@@ -1,0 +1,33 @@
+# Dependencies and build output
+/node_modules
+/.next/
+/out/
+/build
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: every .env file stays local. Templates end in .example.
+.env*
+!.env.example
+n8n/.env
+!n8n/.env.example
+
+# Local tool state
+.clerk/
+.vercel
+.convex/
+n8n/data/
+
+# Notes and material that are not part of the submission
+/private/
+AGENTS.md
+CLAUDE.md
+.claude/
+
+# OS and editor noise
+.DS_Store
+*.pem
+*.log
+.idea/
+.vscode/
