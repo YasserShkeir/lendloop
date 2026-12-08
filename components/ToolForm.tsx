@@ -11,7 +11,7 @@ import {
   type Condition,
 } from "@/convex/lib/constants";
 import { errorMessage } from "@/lib/errors";
-import { Button, ErrorText, Field, inputClass } from "./ui";
+import { Button, ErrorText, Field, Select, inputClass } from "./ui";
 
 export type ToolInput = { name: string; category: Category; condition: Condition; description: string };
 
@@ -63,30 +63,22 @@ export function ToolForm({
           />
         </Field>
         <Field label="Category">
-          <select
-            value={values.category}
-            onChange={(e) => set("category", e.target.value as Category)}
-            className={inputClass}
-          >
+          <Select value={values.category} onChange={(e) => set("category", e.target.value as Category)}>
             {CATEGORY_KEYS.map((key) => (
               <option key={key} value={key}>
                 {CATEGORIES[key]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Condition">
-          <select
-            value={values.condition}
-            onChange={(e) => set("condition", e.target.value as Condition)}
-            className={inputClass}
-          >
+          <Select value={values.condition} onChange={(e) => set("condition", e.target.value as Condition)}>
             {CONDITION_KEYS.map((key) => (
               <option key={key} value={key}>
                 {CONDITIONS[key]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
       <Field label="Short description" hint={`${values.description.length}/${LIMITS.description.max}`}>
