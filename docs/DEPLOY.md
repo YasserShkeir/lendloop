@@ -61,7 +61,7 @@ openssl rand -hex 32   # N8N_ENCRYPTION_KEY
 
    The owner variables create the n8n account at first start, so nobody else can claim a fresh public instance. `RAILWAY_RUN_UID=0` lets the container write to the volume.
 
-5. Deploy. On every start the image imports the three workflows and publishes the two with triggers.
+5. Deploy. On every start the image imports and publishes the three workflows.
 6. Back in Convex, set `N8N_LOAN_EVENTS_WEBHOOK_URL=https://<railway-domain>/webhook/lendloop-loan-events`.
 
 ## 5. Vercel

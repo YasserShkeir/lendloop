@@ -42,10 +42,10 @@ export function BrowseTools() {
       ) : tools.length === 0 ? (
         <EmptyState>No tools {category ? `in ${CATEGORIES[category]} ` : ""}yet.</EmptyState>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid items-start gap-3 md:grid-cols-2">
           {tools.map((tool) => (
             <li key={tool._id}>
-              <Card className="flex h-full flex-col gap-3">
+              <Card className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-medium uppercase tracking-wide text-muted">
