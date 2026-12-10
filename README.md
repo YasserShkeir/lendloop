@@ -19,17 +19,26 @@ LendLoop is a tool-lending board for neighbors. People list the tools sitting in
 
 Built with Next.js 16 (App Router), Clerk, Convex, n8n and TypeScript.
 
+![The public page: the tagline, the sign-in button and the shelf of tools on offer](docs/screenshots/landing.png)
+
 ![Browse tools](docs/screenshots/browse.png)
 
-| Incoming requests                                   | Admin: automation health                         |
+| Incoming requests                                   | Admin: automation health, with n8n stopped       |
 | --------------------------------------------------- | ------------------------------------------------ |
 | ![Incoming requests](docs/screenshots/incoming.png) | ![Automation health](docs/screenshots/admin.png) |
 
+On a phone the header folds into a menu, the category filter becomes a dropdown, and a request opens as a sheet from the bottom edge.
+
+| Browse                                                  | Menu                                               | Request to borrow                                        |
+| ------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------- |
+| ![Browse on a phone](docs/screenshots/phone-browse.png) | ![The phone menu](docs/screenshots/phone-menu.png) | ![The request sheet](docs/screenshots/phone-request.png) |
+
 ## What it does
 
-- **Public page.** Tagline, a read-only list of available tools (name and category only, nothing about owners), and a "Sign in to lend or borrow" button wired to Clerk.
+- **Public page.** Tagline, a read-only list of available tools (name and category only, nothing about owners) drawn as a shelf that updates live, and a "Sign in to lend or borrow" button wired to Clerk.
 - **Signed-in members** list tools (name, category, condition, short description), browse every tool with its availability and filter by category, request a tool for a date range, approve or decline requests on their own tools, and mark loans returned. Views: Browse, My listings, My requests, Incoming.
 - **Admins** remove any listing, see every loan, mark Trusted Lenders, and see the health of the automations (deliveries that gave up, failed n8n runs) with a retry button.
+- **Interface.** Works from a phone to a desktop. Page changes, filtering, and a loan moving from one state to the next are animated with React's `<ViewTransition>` and CSS, without an animation library, and all of it is switched off under `prefers-reduced-motion`.
 - **Automation** through n8n: a notification for every request and status change, a daily overdue-reminder run, and an error workflow. Each loan shows its latest automation result, for example "Return reminder sent 2 days ago".
 
 ## Local setup

@@ -1,19 +1,401 @@
 @import "tailwindcss";
 
+/*
+ * Two inks on a workshop yellow: navy for everything written, blue for
+ * borrowing. Yellow marks the lending side; green, red and grey only ever
+ * mean a loan's state.
+ */
 @theme {
-  --color-paper: #f6f4ef;
+  --color-sun: #ffc914;
+  --color-sun-deep: #efb600;
+  --color-sun-soft: #fff5cc;
+  --color-ink: #0e1a4b;
+  --color-muted: #55608a;
+  --color-line: #dde2ee;
+  --color-paper: #f5f6fa;
   --color-surface: #ffffff;
-  --color-ink: #1d1c19;
-  --color-muted: #6a655c;
-  --color-line: #e4dfd5;
-  --color-accent: #1f6b57;
-  --color-accent-strong: #17533f;
-  --color-accent-soft: #e2efe9;
-  --color-danger: #b4372c;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-blue: #2446e8;
+  --color-blue-deep: #1a35bd;
+  --color-blue-soft: #e7ecff;
+  --color-green: #0a8f4f;
+  --color-green-deep: #066b3a;
+  --color-green-soft: #daf4e5;
+  --color-danger: #cf2a1f;
+  --color-danger-soft: #fde6e3;
+
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --animate-fade-up: fade-up 0.5s var(--ease-glide) both;
+  --animate-pop: pop 0.35s var(--ease-settle) both;
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  /* Blue disappears on navy; yellow keeps the focus ring visible there. */
+  .on-ink :focus-visible {
+    outline-color: var(--color-sun);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* ---------- Landing: the headline and the shelf arrive once, in order ---------- */
+
+.headline-line {
+  display: block;
+  overflow: clip;
+  /* Room for descenders, which the clip would otherwise cut. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.headline-line > span {
+  display: block;
+  animation: line-rise 0.7s var(--ease-glide) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+@keyframes line-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+.shelf-board {
+  transform-origin: left center;
+  animation: board-slide 0.55s var(--ease-glide) both;
+  animation-delay: calc(200ms + var(--i) * 60ms);
+}
+
+@keyframes board-slide {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.crate {
+  animation: crate-drop 0.55s var(--ease-settle) both;
+  animation-delay: calc(420ms + var(--i) * 45ms);
+}
+
+/* A crate listed while the page is open arrives through a view transition instead. */
+.crate[data-live] {
+  animation: none;
+}
+
+@keyframes crate-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-2.5deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Landing: the loan loop plays once when it scrolls into view ---------- */
+
+.loop-progress {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+
+.loop[data-state="armed"] .loop-progress {
+  stroke-dashoffset: 100;
+}
+
+.loop[data-state="armed"] .loop-step {
+  opacity: 0.3;
+}
+
+/* The ring passes a step every 0.7s; each step lights up as it is reached. */
+.loop[data-state="playing"] .loop-progress {
+  animation: loop-draw 2.8s linear both;
+}
+
+.loop[data-state="playing"] .loop-step {
+  animation: loop-step-in 0.45s ease-out both;
+  animation-delay: calc(var(--i) * 0.7s);
+}
+
+@keyframes loop-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes loop-step-in {
+  from {
+    opacity: 0.3;
+  }
+}
+
+/* ---------- The highlight that slides between nav links, tabs and filters ---------- */
+
+.pill {
+  width: var(--pill-w, 0);
+  height: var(--pill-h, 0);
+  opacity: var(--pill-o, 0);
+  transform: translate(var(--pill-x, 0), var(--pill-y, 0));
+}
+
+[data-pill-ready] > .pill {
+  transition:
+    transform 0.32s var(--ease-glide),
+    width 0.32s var(--ease-glide),
+    height 0.32s var(--ease-glide),
+    opacity 0.2s;
+}
+
+/* ---------- Sheet: rises from the bottom on phones, sits centered on wider screens ---------- */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.sheet[open] {
+  display: grid;
+  align-items: end;
+}
+
+/* The page behind an open sheet or phone menu stays where it is. */
+html:has(.sheet[open]),
+html:has([data-menu-open]) {
+  overflow: hidden;
+}
+
+.sheet-panel {
+  overscroll-behavior: contain;
+}
+
+.sheet::backdrop {
+  background: rgb(14 26 75 / 0.5);
+  animation: backdrop-in 0.25s ease-out backwards;
+  transition: opacity 0.2s ease-in;
+}
+
+.sheet-panel {
+  animation: sheet-up 0.4s var(--ease-glide) backwards;
+  transition:
+    transform 0.2s ease-in,
+    opacity 0.2s ease-in;
+}
+
+/* Set a moment before the sheet is removed, so it leaves the way it came. */
+.sheet[data-closing]::backdrop {
+  opacity: 0;
+}
+
+.sheet[data-closing] .sheet-panel {
+  transform: translateY(100%);
+}
+
+@media (min-width: 40rem) {
+  .sheet[open] {
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  .sheet-panel {
+    animation-name: sheet-pop;
+  }
+
+  .sheet[data-closing] .sheet-panel {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A stroke that draws itself; the element needs pathLength="1". */
+.draw {
+  stroke-dasharray: 1;
+  animation: draw 0.5s var(--ease-glide) backwards;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ---------- Loading ---------- */
+
+.skeleton {
+  background: linear-gradient(100deg, rgb(14 26 75 / 0.05) 40%, rgb(14 26 75 / 0.1) 50%, rgb(14 26 75 / 0.05) 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Stripes as on hazard tape: the one pattern, kept for overdue loans. */
+.hazard {
+  background: repeating-linear-gradient(-45deg, var(--color-danger) 0 6px, var(--color-danger-soft) 6px 12px);
+}
+
+/* ---------- View transitions (React <ViewTransition>) ---------- */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.32s;
+  animation-timing-function: var(--ease-glide);
+}
+
+/* Whatever has no name of its own changes at once. Cross-fading the whole
+   page would show two copies of anything that shifted by a few pixels. */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Moving between sections of the app: the old page leaves fast, the new one settles. */
+::view-transition-old(.page) {
+  animation: 0.12s ease-in both vt-out;
+}
+
+::view-transition-new(.page) {
+  animation: 0.3s var(--ease-glide) 0.08s both vt-in;
+}
+
+/* A card or row that appears, or goes away. */
+::view-transition-new(.item-in) {
+  animation: 0.34s var(--ease-glide) both vt-in;
+}
+
+::view-transition-old(.item-out) {
+  animation: 0.18s ease-in both vt-out;
+}
+
+/* A crate landing on the public shelf. */
+::view-transition-new(.crate-in) {
+  animation: 0.55s var(--ease-settle) both crate-drop;
+}
+
+/* A shelf that grows a row keeps its board at the bottom: pin the picture
+   there instead of stretching it, and swap old for new without a fade. */
+::view-transition-old(.shelf) {
+  display: none;
+}
+
+::view-transition-new(.shelf) {
+  height: 100%;
+  object-fit: none;
+  object-position: left bottom;
+  animation: none;
+}
+
+/* The header stays put while pages change beneath it. */
+::view-transition-group(app-header) {
+  animation: none;
+  z-index: 10;
+}
+
+::view-transition-old(app-header) {
+  display: none;
+}
+
+::view-transition-new(app-header) {
+  animation: none;
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001s !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

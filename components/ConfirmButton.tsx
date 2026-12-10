@@ -7,10 +7,12 @@ import { Button } from "./ui";
 export function ConfirmButton({
   label,
   confirmLabel,
+  variant = "ghost",
   onConfirm,
 }: {
   label: string;
   confirmLabel: string;
+  variant?: "ghost" | "secondary";
   onConfirm: () => Promise<unknown>;
 }) {
   const [armed, setArmed] = useState(false);
@@ -18,16 +20,16 @@ export function ConfirmButton({
 
   if (!armed) {
     return (
-      <Button variant="ghost" onClick={() => setArmed(true)}>
+      <Button variant={variant} onClick={() => setArmed(true)}>
         {label}
       </Button>
     );
   }
   return (
-    <span className="inline-flex gap-1">
+    <span className="inline-flex animate-pop gap-1 max-sm:[&>*]:flex-1">
       <Button
         variant="danger"
-        disabled={busy}
+        busy={busy}
         onClick={async () => {
           setBusy(true);
           try {

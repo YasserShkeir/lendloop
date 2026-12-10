@@ -88,13 +88,13 @@ export function ToolForm({
           value={values.description}
           onChange={(e) => set("description", e.target.value)}
           placeholder="18V, two batteries and a charger. Bits not included."
-          className={`${inputClass} h-auto py-2`}
+          className={`${inputClass} h-auto py-2.5 leading-relaxed`}
         />
       </Field>
       <ErrorText>{error}</ErrorText>
       <div className="flex gap-2">
-        <Button type="submit" disabled={saving}>
-          {saving ? "Saving…" : submitLabel}
+        <Button type="submit" variant="lend" busy={saving}>
+          {submitLabel}
         </Button>
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel}>
