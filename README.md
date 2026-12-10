@@ -4,6 +4,17 @@
 
 **Borrow what you need. Lend what you don't.**
 
+## Live demo
+
+[Open LendLoop](https://lendloop-wheat.vercel.app). The shared demo data may be reset.
+
+| Sign in as                | Email                         | Password           |
+| ------------------------- | ----------------------------- | ------------------ |
+| Sam Lee, lender and admin | `sam+clerk_test@example.com`  | `BorrowTogether7!` |
+| Rita Gomez, borrower      | `rita+clerk_test@example.com` | `BorrowTogether7!` |
+
+If Clerk asks for a verification code, enter **424242**.
+
 LendLoop is a tool-lending board for neighbors. People list the tools sitting in their garage, ask to borrow each other's for a date range, and get notified and reminded by n8n workflows.
 
 Built with Next.js 16 (App Router), Clerk, Convex, n8n and TypeScript.

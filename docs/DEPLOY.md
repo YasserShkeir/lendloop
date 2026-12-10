@@ -25,7 +25,19 @@ openssl rand -hex 32   # N8N_ENCRYPTION_KEY
 
 1. Create an application named **LendLoop** with **Email** and **Password** sign-in.
 2. **Integrations > Convex > Activate.** Copy the **Frontend API URL** (`https://<name>.clerk.accounts.dev`).
-3. **API keys:** copy the publishable key and the secret key.
+3. Under **Sessions > Customize session token**, save the claims below. LendLoop reads these values when a member signs in to display their name, address loan notifications, and find the demo admin by verified email.
+
+   ```json
+   {
+     "aud": "convex",
+     "given_name": "{{user.first_name}}",
+     "family_name": "{{user.last_name}}",
+     "email": "{{user.primary_email_address}}",
+     "email_verified": "{{user.email_verified}}"
+   }
+   ```
+
+4. **API keys:** copy the publishable key and the secret key.
 
 ## 3. Convex
 
