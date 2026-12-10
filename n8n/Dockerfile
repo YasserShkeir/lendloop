@@ -1,7 +1,7 @@
 # n8n with the LendLoop workflows baked in. Used by docker-compose.yml and
 # by any Docker host (Railway, Render, Fly). Secrets are runtime env vars;
 # nothing secret is in this image.
-FROM docker.n8n.io/n8nio/n8n:2.50.8
+FROM ghcr.io/n8n-io/n8n:2.50.8@sha256:ee7b3e874b0e178087d9533c72b07d5d96faa8ebd0cb920f762ad9d75dcbbd08
 
 COPY --chown=node:node workflows /workflows
 COPY --chown=node:node --chmod=755 start.sh /start.sh
