@@ -63,6 +63,7 @@ openssl rand -hex 32   # N8N_ENCRYPTION_KEY
    N8N_EDITOR_BASE_URL=https://<railway-domain>/
    N8N_PROXY_HOPS=1
    RAILWAY_RUN_UID=0
+   N8N_USER_FOLDER=/home/node
    LENDLOOP_CONVEX_SITE_URL=https://<name>.convex.site
    LENDLOOP_CONVEX_TO_N8N_SECRET=<step 1>
    LENDLOOP_N8N_TO_CONVEX_SECRET=<step 1>
@@ -71,7 +72,7 @@ openssl rand -hex 32   # N8N_ENCRYPTION_KEY
    N8N_INSTANCE_OWNER_PASSWORD_HASH=<bcrypt hash of a new password, see n8n/.env.example>
    ```
 
-   The owner variables create the n8n account at first start, so nobody else can claim a fresh public instance. `RAILWAY_RUN_UID=0` lets the container write to the volume.
+   The owner variables create the n8n account at first start, so nobody else can claim a fresh public instance. `RAILWAY_RUN_UID=0` lets the container write to the volume. `N8N_USER_FOLDER=/home/node` places the n8n database in the mounted `/home/node/.n8n` directory.
 
 5. Deploy. On every start the image imports and publishes the three workflows.
 6. Back in Convex, set `N8N_LOAN_EVENTS_WEBHOOK_URL=https://<railway-domain>/webhook/lendloop-loan-events`.
