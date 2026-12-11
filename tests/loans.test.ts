@@ -121,9 +121,12 @@ describe("demo data", () => {
     const result = await t.mutation(internal.seed.resetDemo, {});
     expect(result).toMatch(/Removed .* rows\. Seeded 3 neighbors, 7 tools and 4 loans/);
 
+    // Seven tools are listed; the ladder (overdue) and the tent (out now) are not free today.
     const names = (await t.query(api.tools.listPublic, {})).map((tool) => tool.name);
-    expect(names).toHaveLength(7);
+    expect(names).toHaveLength(5);
     expect(names).not.toContain("Circular saw");
+    expect(names).not.toContain("Extension ladder");
+    expect(names).not.toContain("Four-person tent");
     expect(await sam.as.query(api.users.me, {})).not.toBeNull();
     const users = await t.run((ctx) => ctx.db.query("users").collect());
     expect(users).toHaveLength(4);

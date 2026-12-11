@@ -45,7 +45,7 @@ export function Shelf({ preloaded }: { preloaded: Preloaded<typeof api.tools.lis
       {shelves.length === 0 ? (
         <div className="border-x-[6px] border-ink pb-4">
           <p className="px-4 pb-4 pt-10 text-[15px] font-medium">
-            Nothing here yet. Sign in and be the first to lend something.
+            Nothing on the shelf right now. Sign in and lend something.
           </p>
           <div className="h-7 rounded-[5px] bg-ink" />
         </div>

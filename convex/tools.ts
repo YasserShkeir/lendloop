@@ -39,16 +39,24 @@ async function availability(ctx: QueryCtx, tool: Doc<"tools">, today: string): P
   return { state: "available", nextBookedFrom: next };
 }
 
-/** Public landing page: name and category only. No owners, no status. */
+/**
+ * Public landing page: the name and category of the tools that are free
+ * today. A tool that is out on loan is left off the list, and nothing says
+ * who has it or until when.
+ */
 export const listPublic = query({
   args: {},
   handler: async (ctx) => {
+    const today = todayUtc();
     const tools = await ctx.db
       .query("tools")
       .withIndex("by_removed", (q) => q.eq("removedAt", undefined))
       .order("desc")
       .take(60);
-    return tools.map(({ _id, name, category }) => ({ _id, name, category }));
+    const states = await Promise.all(tools.map((tool) => availability(ctx, tool, today)));
+    return tools
+      .filter((_, i) => states[i].state === "available")
+      .map(({ _id, name, category }) => ({ _id, name, category }));
   },
 });
 

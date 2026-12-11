@@ -10,7 +10,7 @@ const HEADLINE = ["Borrow what", "you need.", "Lend what", "you don’t."];
 
 /** What each kind of visitor can see about a member. Kept in step with the Convex queries. */
 const VISIBILITY = [
-  { who: "Anyone", what: "A tool’s name and its category. That is the whole public page." },
+  { who: "Anyone", what: "The name and category of the tools that are free today. That is the whole public page." },
   { who: "Signed-in neighbors", what: "Your first name and last initial, next to the tools you lend." },
   {
     who: "The other person in a loan",

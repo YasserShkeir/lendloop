@@ -28,6 +28,30 @@ describe("signed-out visitors", () => {
     );
     expect(await t.query(api.tools.list, {})).toEqual([]);
   });
+
+  test("see a tool only while it is free", async () => {
+    const t = setup();
+    const alice = await member(t, "Alice");
+    const bob = await member(t, "Bob");
+    const toolId = await listTool(alice);
+    const publicNames = async () => (await t.query(api.tools.listPublic, {})).map((tool) => tool.name);
+
+    // A request that nobody has answered changes nothing.
+    const loanId = await requestLoan(bob, toolId);
+    expect(await publicNames()).toEqual(["Cordless drill"]);
+
+    // Out on loan from today: off the public list, with no trace of who has it.
+    await alice.as.mutation(api.loans.decide, { loanId, decision: "approve" });
+    expect(await publicNames()).toEqual([]);
+
+    await alice.as.mutation(api.loans.markReturned, { loanId });
+    expect(await publicNames()).toEqual(["Cordless drill"]);
+
+    // Booked for later is still free today.
+    const later = await requestLoan(bob, toolId, "2026-12-20", "2026-12-21");
+    await alice.as.mutation(api.loans.decide, { loanId: later, decision: "approve" });
+    expect(await publicNames()).toEqual(["Cordless drill"]);
+  });
 });
 
 describe("listings", () => {

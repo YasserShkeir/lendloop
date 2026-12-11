@@ -35,7 +35,7 @@ On a phone the header folds into a menu, the category filter becomes a dropdown,
 
 ## What it does
 
-- **Public page.** Tagline, a read-only list of available tools (name and category only, nothing about owners) drawn as a shelf that updates live, and a "Sign in to lend or borrow" button wired to Clerk.
+- **Public page.** Tagline, a read-only list of the tools that are available today (name and category only, nothing about owners), drawn as a shelf that updates live, and a "Sign in to lend or borrow" button wired to Clerk.
 - **Signed-in members** list tools (name, category, condition, short description), browse every tool with its availability and filter by category, request a tool for a date range, approve or decline requests on their own tools, and mark loans returned. Views: Browse, My listings, My requests, Incoming.
 - **Admins** remove any listing, see every loan, mark Trusted Lenders, and see the health of the automations (deliveries that gave up, failed n8n runs) with a retry button.
 - **Interface.** Works from a phone to a desktop. Page changes, filtering, and a loan moving from one state to the next are animated with React's `<ViewTransition>` and CSS, without an animation library, and all of it is switched off under `prefers-reduced-motion`.
@@ -84,7 +84,7 @@ If your Convex deployment is in the cloud, it cannot reach `localhost:5678`. Exp
 ### Checks
 
 ```bash
-pnpm check     # typecheck, lint, and 30 tests (Convex functions, HTTP endpoints, signatures)
+pnpm check     # typecheck, lint, and 31 tests (Convex functions, HTTP endpoints, signatures)
 pnpm build
 ```
 
@@ -168,7 +168,7 @@ Also: security headers (`X-Frame-Options`, `nosniff`, a strict referrer policy),
 
 ## Data minimization
 
-- **Public page:** tool name and category. No owners, no availability.
+- **Public page:** the name and category of the tools that are free today. A tool that is out on loan is left off. No owners, no borrowers, no dates.
 - **Names:** members see each other as "Sam L.", never full names or emails in lists.
 - **Contact details:** a member's email is shown only to the other person on an approved loan, and only while it is open. Admins do not see email addresses: their tasks do not need them.
 - **Notes** a borrower writes to the owner stay in Convex and never go to n8n.
